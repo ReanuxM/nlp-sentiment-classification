@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Text Sentiment Checker – Multi‑View</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+  <style>
+
+@font-face {
+  font-family: 'Blambot Pro';
+  src: url('/static/fonts/BlambotProBold.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+    
+    /* ---------- Global Layout ---------- */
+    body {
+      font-family: 'Blambot Pro', Arial, sans-serif;
+
+      margin: 0;
+      padding: 30px;
+      background: linear-gradient(
+    180deg,
+    #1e88e5 0%,
+    #64b5f6 50%,
+    #ffb74d 100%
+  ); 
+    
+    min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* ----------- Top bar ------------- */
+    .top‑bar {
+      width: 850px;
+      display: flex;
+      justify-content: flex-start;
+      gap: 16px;
+    }
+
+    .name-of-project {
+      display: flex;           /* enable flex layout */
+      flex-direction: row;     /* items in a row */
+      align-items: center;     /* vertical centering */
+      gap: 10px;               /* space between items */
+      margin: 0 auto 24px;     /* center the container itself, with bottom spacing */
+      /* no justify-content: space-between; */
+    }
+    
+    
+    
+
+    /* Keep the original select styling */
+    .model‑select {
+      padding: 12px 18px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 3px solid #ddd;
+      background: #f4f4f4;
+      color: #444;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* ------------- View toggle buttons -------------- */
+    .view‑btn {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      background: #007bff;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .view‑btn.active { background: #0056b3; }
+
+
+    /* ------------- Card / container -------------- */
+    .container {
+      display: center;
+      background: #fff;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      width: 850px;
+      gap: 30px;
+    }
+
+    .left‑box {
+      display: flex;
+      flex-direction: column;
+      width: 35%;
+      gap: 20px;
+    }
+    .right‑box {
+      display: flex;
+      flex-direction: column;
+      width: 65%;
+      gap: 20px;
+    }
+
+    /* reuse button, select, input, .box, textarea styles from original code … */
+    
+    button { width: 50%; padding: 15px 25px; font-size: 18px; color: #fff; background: linear-gradient(
+      180deg,
+      #1e88e5 0%,      /* deep blue at the very top */
+      #64b5f6 100%     /* sky blue at the very bottom */
+    );  border: none; border-radius: 10px; cursor: pointer; }
+
+    button:hover { background:rgb(71, 208, 172); }
+    select, input[type="file"] { width: 80%; padding: 14px; font-size: 16px; border-radius: 10px; border: 3px solid #ddd; background:rgba(255, 255, 255, 0); color: #444; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,.2);}    
+    
+input[type="file"]:hover {
+  background: rgb(71, 208, 172);
+}
+    .box{padding:15px;border-radius:10px;border:3px solid #ddd;background:#f4f4f4;font-size:16px;box-shadow:0 4px 8px rgba(0,0,0,.2);font-weight:bold;color:#444;text-align:center;}
+    .textarea‑box{width:100%;height:100px;border-radius:10px;border:3px solid #ddd;background:#f4f4f4;font-size:16px;box-shadow:0 4px 8px rgba(0,0,0,.2);font-weight:bold;color:#444;padding:10px;resize:none;}
+    .box.positive{color:green}.box.negative{color:red}.box.neutral{color:gray}
+    .accuracy‑box{background:#e0f7fa;color:#007bff;font-size:18px;}
+    .table{width:100%;border-collapse:collapse;margin-top:20px;}
+    .table th,.table td{padding:12px;border:1px solid #ddd;text-align:center;}
+    .table th{background:#f2f2f2;font-weight:bold;}
+    #instructions {               /* or .box if you want all boxes left‑aligned */
+      text-align: center;
+    }
+    /* ------------- View switching ------------- */
+    .view { display: none; }
+    .view.active { display: flex; }
+
+    #modelInfo {
+      display:flex;
+      background:#fff;
+      padding:40px;
+      border-radius:15px;
+      box-shadow:0 6px 12px rgba(0,0,0,.3);
+      width:850px;
+      gap:30px;
+      display:block; 
+    }
+
+    .site-logo {
+      /* keep its own intrinsic aspect ratio */
+      width: 300px;        /* or whatever fixed width you prefer */
+      height: auto;
+    
+      /* prevent it from growing or shrinking */
+      flex: 0 0 auto;
+    
+      /* push it to the right */
+      margin-left: auto;
+    }
+
+    #csvUpload {
+      width: auto;       /* size to its intrinsic width */
+      flex: 0 0 auto;    /* don’t grow or shrink in flexbox */
+      max-width: 220px;  /* optional: cap it if you like */
+    }
+
+
+
+    .Analyse-user-data {
+      flex: 0 0 auto;
+      align-self: flex-start;
+    
+      display: inline-block;
+      width: auto;
+    
+      margin-bottom: 16px;
+      padding: 0.75rem 1.25rem;
+      background: #007bff;
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 600;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    
+    #instructionsContent2 {
+      margin: 16px 0;               /* space above & below */
+      padding: 16px;                /* inner whitespace */
+      line-height: 1.6;             /* easier reading */
+      font-size: 1rem;              /* adjust as needed */
+      background: #f0f8ff;          /* very light blue background */
+      border-left: 4px solid #007bff; /* blue accent bar */
+      border-radius: 4px;           /* soften the corners */
+      color: #333;                  /* dark gray text */
+    }
+    
+    #instructionsContent2 strong {
+      font-weight: bold;
+      color: #0056b3;               /* a darker blue for emphasis */
+    }
+    
+
+    #instructionsContent3 {
+      margin: 16px 0;               /* space above & below */
+      padding: 16px;                /* inner whitespace */
+      line-height: 1.6;             /* easier reading */
+      font-size: 1rem;              /* adjust as needed */
+      background: #f0f8ff;          /* very light blue background */
+      border-left: 4px solid #007bff; /* blue accent bar */
+      border-radius: 4px;           /* soften the corners */
+      color: #333;                  /* dark gray text */
+    }
+    
+    #instructionsContent3 strong {
+      font-weight: bold;
+      color: #0056b3;               /* a darker blue for emphasis */
+    }
+
+
+    .instructions-panel {
+      background: #f9fafb;              /* very light gray background */
+      border-left: 4px solid #007bff;   /* blue accent bar */
+      padding: 16px 24px;               /* room inside the box */
+      margin-bottom: 24px;              /* space below */
+      border-radius: 6px;               /* soften the corners */
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05); /* subtle depth */
+      font-size: 1rem;                  /* comfortable reading size */
+      line-height: 1.6;                 /* airy line spacing */
+    }
+    
+    .instructions-panel h3 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      color: #333;
+    }
+    
+    .instructions-panel ul {
+      margin: 0;
+      padding-left: 1.2em;              /* indent the bullets */
+      list-style-type: disc;
+    }
+    
+    .instructions-panel li {
+      margin-bottom: 8px;
+    }
+    
+    .instructions-panel code {
+      background: #eaeaea;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+    
+    .instructions-panel em {
+      font-style: italic;
+      color: #007bff;
+    }
+
+
+    #accuracyMessage {
+      display: inline-block;         /* shrink-wrap to content */
+      font-size: 0.85rem;            /* a bit smaller text */
+      padding: 4px 12px;             /* tighter padding */
+      margin: 8px auto 0;            /* small gap above, centered */
+      background: #e0f7fa;           /* pale cyan bg */
+      color: #007bff;                /* blue text */
+      border-radius: 12px;           /* pill shape */
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      font-weight: 500;
+      max-width: 90%;                /* never overflow parent */
+      text-align: center;
+    }
+    
+    
+  </style>
+</head>
+<body>
+  <div class="name-of-project">
+    <div class="box" id="sentimentBo">
+      <p>System for Input Text Classifications</p>
+      <p>Supervised by Dr. Emad Nabil</p>
+    </div>
+    <img
+    src="/static/iu.png"
+    alt="My Logo"
+    class="site-logo"
+  />    
+  </div>
+
+
+
+
+  <!-- ------------- Fitst Discription   --------------- -->
+  <div id="view1" class="view active">
+    <div class="container" 
+         style="position: relative; flex-direction: column; align-items: stretch;">
+  
+      <!-- Toggle header: arrow + text -->
+      <div id="instructionsToggle"
+           style="
+             cursor: pointer;
+             font-size: 1rem;
+             user-select: none;
+             display: flex;
+             align-items: center;
+             gap: 8px;
+             margin-bottom: 8px;
+           ">
+        <span id="toggleArrow">▼</span>
+        <span id="toggleLabel">Instructions</span>
+      </div>
+  
+      <!-- Collapsible content -->
+      <div id="instructionsContent" class="instructions-panel">
+        <h3>How to use the system</h3>
+        <ul>
+          <li>Select a pre-trained model (“Twitter” or “Amazon”).</li>
+          <li>Upload your unlabelled CSV (one <code>text</code> column) and click <em>Start Analyzing</em>.</li>
+          <li>Or upload a labelled CSV (<code>text</code> + <code>label</code>) and click <em>Start Tunning</em>.</li>
+          <li>View accuracy, and the sentiment chart below.</li>
+        </ul>
+      </div>
+      
+  
+      <!-- …the rest of your container content… -->
+  
+    </div>
+  </div>
+  
+  
+  <!-- ------------- Second Discription  --------------- -->
+  <div id="view1" class="view active">
+    <div class="container" 
+         style="position: relative; flex-direction: column; align-items: stretch;">
+  
+      <!-- Toggle header: arrow + text -->
+      <div id="instructionsToggle2"
+           style="
+             cursor: pointer;
+             font-size: 1rem;
+             user-select: none;
+             display: flex;
+             align-items: center;
+             gap: 8px;
+             margin-bottom: 8px;
+           ">
+        <span id="toggleArrow2">▼</span>
+        <span id="toggleLabel2">Twitter Model</span>
+      </div>
+  
+      <!-- Collapsible content -->
+      <div id="instructionsContent2">
+        Twitter model – trained on a public collection of tweets that covers
+        everyday slang, emojis and hashtags, labelled as
+        <strong>positive</strong>, <strong>negative</strong>, or <strong>neutral</strong>.
+      </div>
+      
+  
+      <!-- …the rest of your container content… -->
+  
+    </div>
+  </div>
+
+  <!-- ------------- Therd Discription  --------------- -->
+  <div id="view1" class="view active">
+    <div class="container" 
+         style="position: relative; flex-direction: column; align-items: stretch;">
+  
+      <!-- Toggle header: arrow + text -->
+      <div id="instructionsToggle3"
+           style="
+             cursor: pointer;
+             font-size: 1rem;
+             user-select: none;
+             display: flex;
+             align-items: center;
+             gap: 8px;
+             margin-bottom: 8px;
+           ">
+        <span id="toggleArrow3">▼</span>
+        <span id="toggleLabel3">Amazon Model</span>
+      </div>
+  
+      <!-- Collapsible content -->
+      <div id="instructionsContent3" style="margin-bottom:16px; line-height:1.4;">
+        Amazon reviews model – built from customer reviews spanning many product categories; star ratings are converted into 
+        <strong>positive</strong> or <strong>negative</strong> sentiment labels.
+      </div>
+      
+  
+      <!-- …the rest of your container content… -->
+  
+    </div>
+  </div>
+  <!-- ------------- Fitst Container  --------------- -->
+  <div id="view1" class="view active">
+    
+    <div class="container" style="flex-direction: column; align-items: stretch;">
+          
+
+    <!-- 🔹 New top-left box -->
+    <div class="Analyse-user-data" id="analyseUserBox">
+      Analyse your data
+    </div>
+  
+      <!-- ── Row 1: stays outside the box ── -->
+      <div style="display: flex; justify-content: center; gap: 16px; align-items: center; width: 100%;">
+        <div class="box accuracy‑box" id="accuracyBo">Choose a pre-trained model</div>
+
+        <select
+          id="modelSelect"
+          class="model-select"
+          onchange="handleModelChange()"
+          style="width:auto; flex:0 0 auto;"
+        >
+          <option value="model1">Twitter Model</option>
+          <option value="model2">Amazon Model</option>
+        </select>
+      </div>
+      <div style="height: 24px;"></div>
+
+      <div class="box accuracy‑box" id="accuracyBox">Model Accuracy: 86%</div>
+
+  
+      <!-- ── now wrap rows 2+3 in one box ── -->
+      <div class="box" style="margin-top: 16px;">
+  
+        <!-- Row 2: instructions + file input -->
+        <div style="display: flex; justify-content: center; gap: 16px; align-items: center;">
+          <div class="box accuracy‑box" id="accuracyBo">Upload your unlabelled  data </div>
+
+          <input
+            type="file"
+            id="csvUpload"
+            class="box"
+            onchange="handleFileUpload(event,'unlabel')"
+            style="width:auto; flex:0 0 auto;"
+          />
+        </div>
+        
+  
+        <!-- small vertical gap -->
+        <div style="height: 24px;"></div>
+  
+        <!-- Row 3: centered Start button -->
+        <div style="text-align: center;">
+          <button onclick="trainAndRegisterModel()">Start Analyzing</button>
+          
+        </div>
+        <div style="height: 24px;"></div>
+        
+        <canvas id="sentimentChart" width="150" height="100"></canvas>
+     
+  
+  </div><!-- /.box -->
+      
+  
+    </div><!-- /.container -->
+  </div><!-- /#view1 -->
+  
+  <!-- ------------- END of the First Container  --------------- -->
+
+
+
+  <!-- ------------- Second Container  --------------- -->
+  <div id="view1" class="view active">
+    
+    <div class="container" style="flex-direction: column; align-items: stretch;">
+          
+
+    <!-- 🔹 New top-left box -->
+    <div class="Analyse-user-data" id="analyseUserBox">
+      Tune a model
+    </div>
+  
+      <!-- ── Row 1: stays outside the box ── -->
+      <div style="display: flex; justify-content: center; gap: 16px; align-items: center; width: 100%;">
+        <div class="box accuracy‑box" id="accuracyBo">Choose a pre-trained model</div>
+
+        <select
+          id="modelSelect1"
+          class="model-select"
+          
+          style="width:auto; flex:0 0 auto;"
+        >
+          <option value="model1">Twitter Model</option>
+          <option value="model2">Amazon Model</option>
+        </select>
+      </div>
+  
+      <!-- ── now wrap rows 2+3 in one box ── -->
+      <div class="box" style="margin-top: 16px;">
+  
+        <!-- Row 2: instructions + file input -->
+        <div style="display: flex; justify-content: center; gap: 16px; align-items: center;">
+          <div class="box accuracy‑box" id="accuracyBo">Upload your labelled data </div>
+
+          <input
+            type="file"
+            id="csvUpload"
+            class="box"
+            onchange="handleFileUpload(event,'label')"
+            style="width:auto; flex:0 0 auto;"
+
+          />
+        </div>
+  
+        <!-- small vertical gap -->
+        <div style="height: 24px;"></div>
+  
+        <!-- Row 3: centered Start button -->
+        <div style="text-align: center;">
+          <button onclick="createModel()">Start Tunning</button>
+        </div>
+        <div style="height: 24px;"></div>
+
+  
+      </div><!-- /.box -->
+  
+    </div><!-- /.container -->
+
+    
+  </div><!-- /#view1 -->
+  
+
+  <!-- ------------- END of Second Container  --------------- -->
+
+
+
+
+
+
+<script>
+
+  const toggle      = document.getElementById('instructionsToggle');
+  const arrow       = document.getElementById('toggleArrow');
+  const label       = document.getElementById('toggleLabel');
+  const content     = document.getElementById('instructionsContent');
+  
+  toggle.addEventListener('click', () => {
+    const isHidden = content.style.display === 'none';
+    content.style.display = isHidden ? 'block' : 'none';
+    arrow.textContent     = isHidden ? '▼' : '►';
+    label.textContent     = isHidden ? 'Instructions' : 'Show instructions';
+  });
+
+
+
+  const toggle2      = document.getElementById('instructionsToggle2');
+  const arrow2       = document.getElementById('toggleArrow2');
+  const label2       = document.getElementById('toggleLabel2');
+  const content2     = document.getElementById('instructionsContent2');
+  
+  toggle2.addEventListener('click', () => {
+    const isHidden = content2.style.display === 'none';
+    content2.style.display = isHidden ? 'block' : 'none';
+    arrow2.textContent     = isHidden ? '▼' : '►';
+    label2.textContent     = isHidden ? 'Twitter Model' : 'Show Twitter Model';
+  });
+
+
+
+  const toggle3      = document.getElementById('instructionsToggle3');
+  const arrow3      = document.getElementById('toggleArrow3');
+  const label3       = document.getElementById('toggleLabel3');
+  const content3     = document.getElementById('instructionsContent3');
+  
+  toggle3.addEventListener('click', () => {
+    const isHidden = content3.style.display === 'none';
+    content3.style.display = isHidden ? 'block' : 'none';
+    arrow3.textContent     = isHidden ? '▼' : '►';
+    label3.textContent     = isHidden ? 'Amazon Model' : 'Show Amazon Model';
+  });
+
+
+
+
+
+
+
+
+
+  const modelAccuracies = { model1: 87, model2: 88 };
+  const modelDescriptions = {
+    model1:
+      "Twitter model – trained on a public collection of tweets that covers everyday slang, emojis and hashtags, labelled as <code>positive</code>, <code>negative</code>, or <code>neutral</code>.",
+  
+    model2:
+      "Amazon reviews model – built from customer reviews spanning many product categories; star ratings are converted into <code>positive</code> or <code>negative</code> sentiment labels."
+  };
+
+  /* ----------------- View Toggle Logic ---------------- */
+  function showView(id) {
+    // deactivate all views
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    // activate chosen view
+    document.getElementById(id).classList.add('active');
+
+    // toggle active button styling
+    document.querySelectorAll('.view‑btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn' + id.charAt(0).toUpperCase() + id.slice(1)).classList.add('active');
+  }
+
+  /* -------------- existing JS (unchanged) --------------- */
+  async function handleFileUpload(event, state) {
+    const file = event.target.files[0];
+    if (!file) return;                    // user hit “cancel”
+  
+    const formData = new FormData();
+    formData.append('csv_file', file);    // the file itself
+    formData.append('state', state);      // ← your extra parameter
+  
+    const res = await fetch('/upload_csv', {
+      method: 'POST',
+      body:   formData
+    });
+  
+    const data = await res.json();
+    console.log('server replied:', data);
+  }
+  /* one‑liner explanations */
+
+
+function handleModelChange(){
+  const id   = document.getElementById('modelSelect').value;
+
+
+  /* update accuracy box */
+  document.getElementById('accuracyBox').textContent =
+      `Model Accuracy: ${modelAccuracies[id] ?? '—'}%`;
+
+  /* update model‑info box */
+  document.getElementById('modelInfo').innerHTML =
+      modelDescriptions[id] ?? 'No description available.';
+}
+
+/* run once on page load */
+handleModelChange();
+
+
+
+  async function fetchReview() {
+    const response = await fetch('/fetch_review');
+    const data = await response.json();
+    document.getElementById('reviewBox').value = data.review || 'No review found.';
+  }
+  
+/* -------------------- updated JS -------------------- */
+async function createModel()  {
+  const selectedModel = document.getElementById('modelSelect1').value;
+
+  
+  const response = await fetch('/createModel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: selectedModel })});
+  const data = await response.json();
+  
+  var New_model_name = data.NewModuleName
+  var new_accuarcy = data.Accuarcy
+  
+
+  const newId = New_model_name.replace(/\s+/g,'');  // simple id: "TwitterFineTune"
+  
+  const sel = document.getElementById('modelSelect');
+  const opt = new Option(New_model_name, newId);
+  sel.add(opt);
+
+  modelAccuracies[newId] = new_accuarcy;
+
+  sel.value = newId;
+  updateAccuracy()
+
+
+  // remove old message if it exists
+  const old = document.getElementById('accuracyMessage');
+  if (old) old.remove();
+
+  // build the new one
+  const msg = document.createElement('div');
+  msg.id         = 'accuracyMessage';
+  msg.className  = 'box accuracy-box';
+  msg.textContent= `Your Tuned model achieved accuracy ${new_accuarcy}%`;
+
+  // insert it just after your "Start Tunning" button wrapper
+  const wrapper = document.querySelector('button[onclick="createModel()"]').parentNode;
+  wrapper.insertAdjacentElement('afterend', msg);
+
+
+}
+
+
+  async function trainAndRegisterModel() {
+    const sentimentBox = document.getElementById('sentimentBox');
+    const selectedModel = document.getElementById('modelSelect').value;
+    
+
+    
+    const response = await fetch('/trainAndRegisterModel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: selectedModel })});
+    const data = await response.json();
+    
+
+
+
+
+    displayPieChart(data.positive_count, data.negative_count, data.neutral_count);
+    const tbl = document.getElementById('topWordsTable');
+    tbl.innerHTML = '<tr><th>Word</th><th>Frequency</th></tr>';
+    data.top_words.forEach(item => { tbl.innerHTML += `<tr><td>${item.word}</td><td>${item.count}</td></tr>`; });
+
+
+  }
+
+  function displayPieChart(p, n, neu) {
+    const ctx = document.getElementById('sentimentChart').getContext('2d');
+    if (window.sentimentChart instanceof Chart) window.sentimentChart.destroy();
+    window.sentimentChart = new Chart(ctx, {
+      type:'pie', data:{ labels:['Positive','Negative','Neutral'], datasets:[{ data:[p,n,neu], backgroundColor:['#4caf50','#f44336','#ffc107'], borderWidth:1 }] },
+      options:{responsive:true, plugins:{legend:{position:'bottom'}, datalabels:{color:'#fff',font:{size:16,weight:'bold'}, formatter:(v)=>v>0?`${v}`:''}}}, plugins:[ChartDataLabels]
+    });
+  }
+
+
+  function updateAccuracy() {
+    const id  = document.getElementById('modelSelect').value; // model key
+    const box = document.getElementById('accuracyBox');
+  
+    box.textContent = `Model Accuracy: ${modelAccuracies[id] ?? '—'}%`;
+  }
+  
+
+</script>
+</body>
+</html>

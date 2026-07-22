@@ -1,0 +1,9 @@
+Flask
+flask-cors
+joblib
+pandas
+numpy
+tensorflow
+scikit-learn
+nltk
+emoji

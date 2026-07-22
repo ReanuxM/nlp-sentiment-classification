@@ -1,0 +1,18 @@
+# Trained models & embeddings (too large for GitHub — retrain via the app, see README)
+*.h5
+*.npy
+*.tgz
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+tempCodeRunnerFile.py
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
