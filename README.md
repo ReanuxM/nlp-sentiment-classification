@@ -1,12 +1,12 @@
-# NLP Sentiment Classification — Benchmark & Deployable App
+# NLP Sentiment Classification: Benchmark and Flask App
 
-An end-to-end sentiment-analysis project: it **benchmarks a wide range of text
-representations** against several classifiers, trains deep-learning models on
-the winning setup, and ships them behind a **Flask web app** that can classify
-new reviews *and* retrain itself on fresh data.
+A sentiment-analysis project in two parts: a **benchmark of seven text
+representations** across classical classifiers, and a **Flask web app** that
+classifies uploaded text with Keras models and can fine-tune them on newly
+labelled data.
 
-Built as a graduation project on the **Amazon Review Polarity** and **Twitter
-sentiment** datasets.
+Graduation project at the Islamic University of Madinah, developed in a team of
+three, using the **Amazon Review Polarity** and **Twitter sentiment** datasets.
 
 ---
 
@@ -16,25 +16,37 @@ sentiment** datasets.
 
 The core research question: *which text representation actually classifies
 sentiment best, and at what compute cost?* Each notebook cleans and tokenizes
-the text, encodes it, trains classifiers, and tracks **accuracy, runtime, and
-memory** so the comparison is fair.
+the text, encodes it, trains classical classifiers (SVM, Logistic Regression,
+Random Forest, XGBoost, LightGBM and others), and tracks **accuracy, runtime, and
+memory**.
 
-| Notebook | Representations compared | Notes |
-|----------|--------------------------|-------|
-| `01_encoding_benchmark_amazon.ipynb` | TF-IDF, Bag-of-Words, Word2Vec | Classical sparse vs. dense encodings |
-| `02_embeddings_benchmark.ipynb` | GloVe, FastText, SBERT, BERT | Pretrained & contextual embeddings × SVM / Logistic Regression / more |
-| `03_amazon_deep_learning.ipynb` | Deep learning on Amazon reviews | Keras sequence model |
-| `04_twitter_sentiment.ipynb` | Twitter sentiment pipeline | Cleaning, emoji handling, evaluation |
+| Notebook | Representations compared | Data |
+|----------|--------------------------|------|
+| `01_encoding_benchmark_amazon.ipynb` | TF-IDF, Bag-of-Words, Word2Vec | Amazon reviews, 1,000 for training and 1,000 for testing |
+| `02_embeddings_benchmark.ipynb` | GloVe, FastText, SBERT, BERT | 10,000 Amazon reviews; an early run scored on its training sample, so see notebook 03 for held-out results |
+| `03_amazon_deep_learning.ipynb` | GloVe, FastText, SBERT, BERT | Amazon reviews, 30,000 for training and 30,000 for testing |
+| `04_twitter_sentiment.ipynb` | GloVe, FastText, SBERT, BERT | 15,000 tweets, balanced over three classes, 20% held out |
 
-### 2. Deployable Flask app (`app/`)
+Despite its file name, notebook 03 uses pretrained embeddings with classical
+classifiers; it does not train a neural network.
+
+**Best results in the notebooks** (SVM with SBERT in both cases):
+
+| Task | Accuracy on held-out data |
+|------|---------------------------|
+| Amazon reviews, two classes (notebook 03) | 85.0% |
+| Tweets, three classes (notebook 04) | 64.5% |
+
+### 2. Flask app (`app/`)
 
 `app/app.py` is a Flask service that:
 
 - loads a trained Keras (`.h5`) model + its tokenizer,
 - cleans and pads incoming text, then predicts sentiment,
 - exposes a browser UI (`templates/user_interface.html`),
-- and can **fine-tune / retrain** the model on newly labelled data
-  (EarlyStopping + ModelCheckpoint, class-weight balancing).
+- and can **fine-tune** the model on newly labelled data (EarlyStopping,
+  ModelCheckpoint, class-weight balancing), then report the accuracy measured on
+  the 20% of that data held out for validation.
 
 ---
 
@@ -42,7 +54,7 @@ memory** so the comparison is fair.
 
 ### Notebooks
 ```bash
-pip install pandas numpy scikit-learn matplotlib seaborn nltk gensim sentence-transformers transformers
+pip install pandas numpy scikit-learn matplotlib seaborn nltk gensim sentence-transformers transformers torch xgboost lightgbm psutil unidecode
 jupyter notebook
 ```
 > The notebooks were written against local dataset paths. Point the `read_csv`
@@ -55,10 +67,10 @@ pip install -r requirements.txt
 python app.py
 ```
 
-> **Note on model files:** the trained `.h5` models (~130 MB each) and cached
-> embeddings are **not** committed — they exceed GitHub's file limit and are
-> `.gitignore`d. Retrain them from the notebooks / the app's retrain flow, or
-> reach out for the weights.
+> **Note on model files:** the app needs the trained base models (`model1.h5` for
+> tweets, `model2.h5` for Amazon reviews, about 130 MB each). They exceed GitHub's
+> file limit and are not in this repository, and neither is the code that trained
+> them. Contact me for the weights.
 
 ---
 
@@ -72,5 +84,5 @@ python app.py
 
 ## Author
 
-**Mohammed Mahrous** — AI/ML Engineer
+**Mohammed Mahrous** · Applied AI Engineering
 🌐 [reanuxm.github.io](https://reanuxm.github.io) · 💼 [@ReanuxM](https://github.com/ReanuxM)
