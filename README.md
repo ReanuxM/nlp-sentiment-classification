@@ -37,6 +37,14 @@ classifiers; it does not train a neural network.
 | Amazon reviews, two classes (notebook 03) | 85.0% |
 | Tweets, three classes (notebook 04) | 64.5% |
 
+**Final model:** the three-class LSTM developed in the graduation project achieved
+**96.0% accuracy** and a macro-F1 of 0.956 on 32.6K held-out tweets, from a dataset
+of 163K. It is a different model from the classical classifiers above, which were
+trained on a balanced sample of 12,000 tweets. The reference labels were derived
+from TextBlob polarity scores, so the result shows agreement with a lexicon-based
+method; performance against human annotation has not been evaluated. The training
+code for this model is not in the repository yet.
+
 ### 2. Flask app (`app/`)
 
 `app/app.py` is a Flask service that:
@@ -69,8 +77,7 @@ python app.py
 
 > **Note on model files:** the app needs the trained base models (`model1.h5` for
 > tweets, `model2.h5` for Amazon reviews, about 130 MB each). They exceed GitHub's
-> file limit and are not in this repository, and neither is the code that trained
-> them. Contact me for the weights.
+> file limit and are not in this repository. Contact me for the weights.
 
 ---
 
