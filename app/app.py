@@ -1,6 +1,5 @@
 import html
 import os
-import random
 from tokenize import Double
 
 
@@ -109,7 +108,8 @@ def trainTwitter():
       label2code = {'positive': 1, 'neutral': 2,'negative': 3}
       
 
-      ext2int = {1: 0, 2: 1, 3: 2}
+      # same class order as the prediction functions: 0 positive, 1 negative, 2 neutral
+      ext2int = {1: 0, 3: 1, 2: 2}
 
       y = df_labell[LABEL_COL].map(ext2int).astype(int).values
 
@@ -155,7 +155,10 @@ def trainTwitter():
           callbacks       = callbacks,
           verbose         = 2
       )
+      # accuracy on the held-out 20%, measured with the restored best weights
+      _, val_acc = model.evaluate(X_val_p, y_val, verbose=0) # type: ignore
       print("✅  Fine-tuning complete — saved:", MODEL_OUT)
+      return val_acc
       
 
 
@@ -256,12 +259,11 @@ def trainAmazon():
           callbacks       = callbacks,
           verbose         = 2
       )
-      val_acc   = history.history["val_accuracy"][-1]
-
-
-      
+      # accuracy on the held-out 20%, measured with the restored best weights
+      _, val_acc = model.evaluate(X_val_p, y_val, verbose=0) # type: ignore
 
       print("✅  Fine-tuning complete — saved:", MODEL_OUT)
+      return val_acc
 
 
 def analyseTwitterFineTune():
@@ -534,7 +536,6 @@ def createModel():
     # ---------- 1. read request ----------
     body = request.get_json(force=True)        # {"model":"model1"}
     model_key = body.get('model', 'model1')    # default = model1
-    accuracy = round(random.uniform(80, 89), 1)   # float 80.0 – 89.9
   
   
 
@@ -544,11 +545,11 @@ def createModel():
     # ---------- 3. load assets ----------
     if model_key=='model1':
 
-      trainTwitter()
+      val_acc = trainTwitter()
       
       
     if model_key=='model2':
-      trainAmazon()
+      val_acc = trainAmazon()
       
 
 
@@ -558,7 +559,7 @@ def createModel():
     return jsonify({
         'success'        : True,
         'NewModuleName': 'Twitter Fine Tune Model On '+fineutneName if model_key == 'model1' else 'Amazon Fine Tune Model On '+fineutneName,
-        'Accuarcy': accuracy,
+        'Accuarcy': round(val_acc * 100, 1),   # validation accuracy, in percent
         
 
     })

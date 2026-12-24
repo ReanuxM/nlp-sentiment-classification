@@ -419,7 +419,7 @@ input[type="file"]:hover {
       </div>
       <div style="height: 24px;"></div>
 
-      <div class="box accuracy‑box" id="accuracyBox">Model Accuracy: 86%</div>
+      <div class="box accuracy‑box" id="accuracyBox">Accuracy is shown after you tune a model</div>
 
   
       <!-- ── now wrap rows 2+3 in one box ── -->
@@ -580,7 +580,11 @@ input[type="file"]:hover {
 
 
 
-  const modelAccuracies = { model1: 87, model2: 88 };
+  // validation accuracy of models tuned in this session, as returned by the server
+  const modelAccuracies = {};
+  const accuracyText = id => id in modelAccuracies
+    ? `Validation accuracy: ${modelAccuracies[id]}%`
+    : 'Accuracy is shown after you tune a model';
   const modelDescriptions = {
     model1:
       "Twitter model – trained on a public collection of tweets that covers everyday slang, emojis and hashtags, labelled as <code>positive</code>, <code>negative</code>, or <code>neutral</code>.",
@@ -626,8 +630,7 @@ function handleModelChange(){
 
 
   /* update accuracy box */
-  document.getElementById('accuracyBox').textContent =
-      `Model Accuracy: ${modelAccuracies[id] ?? '—'}%`;
+  document.getElementById('accuracyBox').textContent = accuracyText(id);
 
   /* update model‑info box */
   document.getElementById('modelInfo').innerHTML =
@@ -677,7 +680,7 @@ async function createModel()  {
   const msg = document.createElement('div');
   msg.id         = 'accuracyMessage';
   msg.className  = 'box accuracy-box';
-  msg.textContent= `Your Tuned model achieved accuracy ${new_accuarcy}%`;
+  msg.textContent= `Your tuned model achieved ${new_accuarcy}% accuracy on the 20% of your labelled data held out for validation`;
 
   // insert it just after your "Start Tunning" button wrapper
   const wrapper = document.querySelector('button[onclick="createModel()"]').parentNode;
@@ -722,7 +725,7 @@ async function createModel()  {
     const id  = document.getElementById('modelSelect').value; // model key
     const box = document.getElementById('accuracyBox');
   
-    box.textContent = `Model Accuracy: ${modelAccuracies[id] ?? '—'}%`;
+    box.textContent = accuracyText(id);
   }
   
 
